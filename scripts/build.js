@@ -125,7 +125,7 @@ async function run() {
       lib: {
         entry: contentEntry,
         name: 'YFCContent',
-        formats: ['es'],
+        formats: ['iife'],
         fileName: () => 'content.js'
       }
     },
@@ -153,7 +153,7 @@ async function run() {
       lib: {
         entry: workerEntry,
         name: 'YFCWorker',
-        formats: ['es'],
+        formats: ['iife'],
         fileName: () => 'service-worker.js'
       }
     },

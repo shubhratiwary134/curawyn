@@ -69,6 +69,7 @@ export interface VideoMeta {
   watchedPct: number | null;
   description?: string;
   tags?: string[];
+  topicCategories?: string[];
   ytCategoryId?: number;
 }
 
@@ -116,6 +117,7 @@ export interface Decision {
   action: 'show' | 'hide';
   reason: ReasonCode;
   detail?: string;
+  classification?: Classification;
 }
 
 export interface Settings {

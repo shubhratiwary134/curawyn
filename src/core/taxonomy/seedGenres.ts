@@ -61,7 +61,13 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'android', weight: 3 },
         { term: 'unboxing', weight: 2 },
         { term: 'gadget', weight: 3 },
-        { term: 'smartwatch', weight: 2 }
+        { term: 'smartwatch', weight: 2 },
+        { term: 'samsung', weight: 2 },
+        { term: 'pixel', weight: 2 },
+        { term: 'laptop', weight: 2 },
+        { term: 'macbook', weight: 2 },
+        { term: 'ipad', weight: 2 },
+        { term: 'tech review', weight: 2 }
       ],
       exclude: ['prank', 'reaction']
     },
@@ -74,7 +80,11 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'pc build', weight: 3 },
         { term: 'motherboard', weight: 2 },
         { term: 'nvidia', weight: 2 },
-        { term: 'amd ryzen', weight: 2 }
+        { term: 'amd ryzen', weight: 2 },
+        { term: 'rtx', weight: 2 },
+        { term: 'ssd', weight: 2 },
+        { term: 'benchmark', weight: 2 },
+        { term: 'hardware', weight: 2 }
       ],
       exclude: ['gameplay walkthrough']
     },
@@ -86,7 +96,10 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'robotics', weight: 3 },
         { term: 'neural network chip', weight: 3 },
         { term: 'wearable tech', weight: 2 },
-        { term: 'cybernetics', weight: 2 }
+        { term: 'cybernetics', weight: 2 },
+        { term: 'robot', weight: 2 },
+        { term: 'semiconductor', weight: 2 },
+        { term: 'vr headset', weight: 2 }
       ],
       exclude: ['crypto scam', 'get rich']
     },
@@ -98,14 +111,17 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'iot', weight: 3 },
         { term: 'router', weight: 2 },
         { term: 'home assistant', weight: 3 },
-        { term: 'nas server', weight: 3 }
+        { term: 'nas server', weight: 3 },
+        { term: 'smart home', weight: 2 },
+        { term: 'homelab', weight: 3 },
+        { term: 'wifi', weight: 2 }
       ],
       exclude: ['comedy']
     }
   ]);
 
   // 2. Programming and Software
-  addGenre('programming', 'Programming and Software', [28], 2, [
+  addGenre('programming', 'Programming and Software', [28, 27], 2, [
     {
       id: 'prog_web',
       name: 'Web Development',
@@ -115,7 +131,11 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'javascript', weight: 3 },
         { term: 'frontend', weight: 2 },
         { term: 'css', weight: 2 },
-        { term: 'nextjs', weight: 3 }
+        { term: 'nextjs', weight: 3 },
+        { term: 'next.js', weight: 3 },
+        { term: 'html', weight: 2 },
+        { term: 'tailwind', weight: 2 },
+        { term: 'web dev', weight: 2 }
       ],
       exclude: ['wordpress plugin leak', 'hack website quick']
     },
@@ -127,7 +147,13 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'system design', weight: 3 },
         { term: 'clean code', weight: 2 },
         { term: 'microservices', weight: 3 },
-        { term: 'refactoring', weight: 2 }
+        { term: 'refactoring', weight: 2 },
+        { term: 'design pattern', weight: 3 },
+        { term: 'programming', weight: 2 },
+        { term: 'coding', weight: 2 },
+        { term: 'python', weight: 2 },
+        { term: 'rust', weight: 2 },
+        { term: 'golang', weight: 2 }
       ],
       exclude: ['day in the life of a FAANG']
     },
@@ -139,7 +165,10 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'kubernetes', weight: 3 },
         { term: 'aws cloud', weight: 3 },
         { term: 'ci cd', weight: 2 },
-        { term: 'terraform', weight: 3 }
+        { term: 'terraform', weight: 3 },
+        { term: 'devops', weight: 3 },
+        { term: 'aws', weight: 2 },
+        { term: 'cloud', weight: 1 }
       ],
       exclude: []
     },
@@ -151,7 +180,10 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'database indexing', weight: 3 },
         { term: 'sql query', weight: 2 },
         { term: 'redis cache', weight: 2 },
-        { term: 'data pipeline', weight: 3 }
+        { term: 'data pipeline', weight: 3 },
+        { term: 'sql', weight: 2 },
+        { term: 'database', weight: 2 },
+        { term: 'postgres', weight: 3 }
       ],
       exclude: []
     },
@@ -163,7 +195,12 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'llm fine tuning', weight: 3 },
         { term: 'pytorch', weight: 3 },
         { term: 'tensorflow', weight: 2 },
-        { term: 'transformer model', weight: 3 }
+        { term: 'transformer model', weight: 3 },
+        { term: 'ai', weight: 2 },
+        { term: 'llm', weight: 3 },
+        { term: 'neural network', weight: 3 },
+        { term: 'deep learning', weight: 3 },
+        { term: 'chatgpt', weight: 2 }
       ],
       exclude: ['dropshipping ai']
     },
@@ -175,14 +212,18 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'git workflow', weight: 3 },
         { term: 'linux kernel', weight: 3 },
         { term: 'vim neovim', weight: 2 },
-        { term: 'compiler design', weight: 3 }
+        { term: 'compiler design', weight: 3 },
+        { term: 'linux', weight: 2 },
+        { term: 'neovim', weight: 3 },
+        { term: 'github', weight: 2 },
+        { term: 'cli', weight: 2 }
       ],
       exclude: []
     }
   ]);
 
   // 3. Science
-  addGenre('science', 'Science', [28], 3, [
+  addGenre('science', 'Science', [28, 27], 3, [
     {
       id: 'sci_physics',
       name: 'Physics & Astronomy',
@@ -191,7 +232,10 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'quantum mechanics', weight: 3 },
         { term: 'relativity', weight: 2 },
         { term: 'black hole', weight: 3 },
-        { term: 'particle physics', weight: 3 }
+        { term: 'particle physics', weight: 3 },
+        { term: 'physics', weight: 2 },
+        { term: 'quantum', weight: 2 },
+        { term: 'astronomy', weight: 2 }
       ],
       exclude: ['astrology', 'horoscope']
     },
@@ -203,7 +247,10 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'molecular biology', weight: 3 },
         { term: 'evolutionary biology', weight: 3 },
         { term: 'dna sequencing', weight: 2 },
-        { term: 'cellular anatomy', weight: 2 }
+        { term: 'cellular anatomy', weight: 2 },
+        { term: 'biology', weight: 2 },
+        { term: 'genetics', weight: 2 },
+        { term: 'neuroscience', weight: 2 }
       ],
       exclude: []
     },
@@ -215,7 +262,8 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'chemical reaction', weight: 3 },
         { term: 'material science', weight: 3 },
         { term: 'superconductor', weight: 3 },
-        { term: 'thermodynamics', weight: 2 }
+        { term: 'thermodynamics', weight: 2 },
+        { term: 'chemistry', weight: 2 }
       ],
       exclude: []
     },
@@ -227,14 +275,17 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'spacex starship', weight: 3 },
         { term: 'james webb telescope', weight: 3 },
         { term: 'mars rover', weight: 2 },
-        { term: 'rocket launch', weight: 2 }
+        { term: 'rocket launch', weight: 2 },
+        { term: 'nasa', weight: 2 },
+        { term: 'spacex', weight: 2 },
+        { term: 'universe', weight: 2 }
       ],
       exclude: ['flat earth', 'alien abduction conspiracy']
     }
   ]);
 
   // 4. Education
-  addGenre('education', 'Education', [27], 4, [
+  addGenre('education', 'Education', [27, 28], 4, [
     {
       id: 'edu_math',
       name: 'Mathematics',
@@ -243,7 +294,10 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'linear algebra', weight: 3 },
         { term: 'statistics probability', weight: 3 },
         { term: 'geometry proof', weight: 2 },
-        { term: 'number theory', weight: 3 }
+        { term: 'number theory', weight: 3 },
+        { term: 'math', weight: 2 },
+        { term: 'mathematics', weight: 2 },
+        { term: 'algebra', weight: 2 }
       ],
       exclude: []
     },
@@ -255,7 +309,11 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'ancient civilization', weight: 3 },
         { term: 'historical documentary', weight: 2 },
         { term: 'industrial revolution', weight: 3 },
-        { term: 'roman empire', weight: 3 }
+        { term: 'roman empire', weight: 3 },
+        { term: 'ancient history', weight: 3 },
+        { term: 'history', weight: 2 },
+        { term: 'empire', weight: 2 },
+        { term: 'medieval', weight: 2 }
       ],
       exclude: []
     },
@@ -267,7 +325,9 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'epistemology', weight: 3 },
         { term: 'ethics philosophy', weight: 3 },
         { term: 'thought experiment', weight: 2 },
-        { term: 'formal logic', weight: 3 }
+        { term: 'formal logic', weight: 3 },
+        { term: 'philosophy', weight: 2 },
+        { term: 'psychology', weight: 2 }
       ],
       exclude: []
     },
@@ -279,7 +339,9 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'etymology', weight: 3 },
         { term: 'grammar rules', weight: 2 },
         { term: 'phonetics', weight: 3 },
-        { term: 'language learning methods', weight: 2 }
+        { term: 'language learning methods', weight: 2 },
+        { term: 'learn spanish', weight: 2 },
+        { term: 'learn japanese', weight: 2 }
       ],
       exclude: []
     }
@@ -390,7 +452,7 @@ export function getSeedTaxonomy(): SeedTaxonomy {
   ]);
 
   // 7. Finance and Business
-  addGenre('finance', 'Finance and Business', [25, 27], 7, [
+  addGenre('finance', 'Finance and Business', [25, 27, 22], 7, [
     {
       id: 'fin_investing',
       name: 'Long-term Investing & Index Funds',
@@ -399,7 +461,10 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'etf portfolio', weight: 3 },
         { term: 'dividend reinvestment', weight: 2 },
         { term: 'compound interest', weight: 2 },
-        { term: 'asset allocation', weight: 3 }
+        { term: 'asset allocation', weight: 3 },
+        { term: 'investing', weight: 2 },
+        { term: 'stock market', weight: 2 },
+        { term: 'etf', weight: 2 }
       ],
       exclude: ['100x gem', 'guaranteed pump']
     },
@@ -411,7 +476,9 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'inflation metrics', weight: 3 },
         { term: 'yield curve', weight: 3 },
         { term: 'monetary policy', weight: 2 },
-        { term: 'gdp growth', weight: 2 }
+        { term: 'gdp growth', weight: 2 },
+        { term: 'economics', weight: 2 },
+        { term: 'recession', weight: 2 }
       ],
       exclude: ['moon meme coin']
     },
@@ -423,7 +490,10 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'startup unit economics', weight: 3 },
         { term: 'product market fit', weight: 3 },
         { term: 'saas revenue metrics', weight: 2 },
-        { term: 'angel investing', weight: 2 }
+        { term: 'angel investing', weight: 2 },
+        { term: 'startup', weight: 2 },
+        { term: 'entrepreneur', weight: 2 },
+        { term: 'saas', weight: 2 }
       ],
       exclude: []
     },
@@ -435,7 +505,9 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'tax optimization bracket', weight: 3 },
         { term: 'debt snowball avalanche', weight: 3 },
         { term: 'retirement 401k roth', weight: 3 },
-        { term: 'frugal living budget', weight: 2 }
+        { term: 'frugal living budget', weight: 2 },
+        { term: 'personal finance', weight: 2 },
+        { term: 'budgeting', weight: 2 }
       ],
       exclude: []
     }
@@ -451,7 +523,11 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'video game review', weight: 3 },
         { term: 'game retrospective', weight: 3 },
         { term: 'gameplay analysis', weight: 2 },
-        { term: 'level design breakdown', weight: 3 }
+        { term: 'level design breakdown', weight: 3 },
+        { term: 'gameplay', weight: 2 },
+        { term: 'gaming', weight: 2 },
+        { term: 'playthrough', weight: 2 },
+        { term: 'video game', weight: 2 }
       ],
       exclude: ['screaming face', 'clickbait reaction']
     },
@@ -463,7 +539,10 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'unreal engine 5', weight: 3 },
         { term: 'unity game development', weight: 3 },
         { term: 'pixel art animation', weight: 2 },
-        { term: 'game mechanics design', weight: 2 }
+        { term: 'game mechanics design', weight: 2 },
+        { term: 'gamedev', weight: 3 },
+        { term: 'devlog', weight: 2 },
+        { term: 'godot', weight: 2 }
       ],
       exclude: []
     },
@@ -475,7 +554,11 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'competitive meta breakdown', weight: 3 },
         { term: 'pro player strategy', weight: 3 },
         { term: 'match replay analysis', weight: 2 },
-        { term: 'speedrun history documentary', weight: 3 }
+        { term: 'speedrun history documentary', weight: 3 },
+        { term: 'esports', weight: 2 },
+        { term: 'speedrun', weight: 2 },
+        { term: 'valorant', weight: 2 },
+        { term: 'minecraft', weight: 2 }
       ],
       exclude: []
     },
@@ -487,7 +570,10 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'grand strategy gameplay', weight: 3 },
         { term: 'turn based tactics', weight: 3 },
         { term: 'game lore walkthrough', weight: 2 },
-        { term: 'dungeon crawler guide', weight: 2 }
+        { term: 'dungeon crawler guide', weight: 2 },
+        { term: 'rpg', weight: 2 },
+        { term: 'elden ring', weight: 2 },
+        { term: 'boss fight', weight: 2 }
       ],
       exclude: []
     }
@@ -503,7 +589,9 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'harmonic analysis', weight: 3 },
         { term: 'counterpoint composition', weight: 3 },
         { term: 'modal interchange', weight: 2 },
-        { term: 'songwriting arrangement', weight: 2 }
+        { term: 'songwriting arrangement', weight: 2 },
+        { term: 'music theory', weight: 2 },
+        { term: 'songwriting', weight: 2 }
       ],
       exclude: []
     },
@@ -515,7 +603,11 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'daw fl studio ableton', weight: 3 },
         { term: 'equalizer compression tutorial', weight: 3 },
         { term: 'synthesizer sound design', weight: 2 },
-        { term: 'vocal recording chain', weight: 2 }
+        { term: 'vocal recording chain', weight: 2 },
+        { term: 'ableton', weight: 2 },
+        { term: 'fl studio', weight: 2 },
+        { term: 'beats', weight: 2 },
+        { term: 'lofi', weight: 2 }
       ],
       exclude: []
     },
@@ -527,7 +619,10 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'piano tutorial sheet', weight: 3 },
         { term: 'drum rudiments groove', weight: 3 },
         { term: 'bass slap technique', weight: 2 },
-        { term: 'instrument practice routine', weight: 2 }
+        { term: 'instrument practice routine', weight: 2 },
+        { term: 'guitar', weight: 2 },
+        { term: 'piano', weight: 2 },
+        { term: 'acoustic cover', weight: 2 }
       ],
       exclude: []
     },
@@ -539,14 +634,19 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'band documentary retrospective', weight: 3 },
         { term: 'album breakdown commentary', weight: 3 },
         { term: 'origins of jazz hip hop', weight: 2 },
-        { term: 'vinyl record culture', weight: 2 }
+        { term: 'vinyl record culture', weight: 2 },
+        { term: 'jazz', weight: 2 },
+        { term: 'hip hop', weight: 2 },
+        { term: 'official music video', weight: 2 },
+        { term: 'full album', weight: 2 },
+        { term: 'music', weight: 1 }
       ],
       exclude: []
     }
   ]);
 
   // 10. Film and TV
-  addGenre('film', 'Film and TV', [1, 24], 10, [
+  addGenre('film', 'Film and TV', [1, 24, 30, 31, 32, 33, 35, 36, 37, 38, 39, 40, 41, 43, 44], 10, [
     {
       id: 'film_cinematography',
       name: 'Cinematography & Directing',
@@ -598,7 +698,7 @@ export function getSeedTaxonomy(): SeedTaxonomy {
   ]);
 
   // 11. Food and Cooking
-  addGenre('food', 'Food and Cooking', [26], 11, [
+  addGenre('food', 'Food and Cooking', [26, 24, 22], 11, [
     {
       id: 'food_culinary_science',
       name: 'Culinary Science & Techniques',
@@ -754,7 +854,7 @@ export function getSeedTaxonomy(): SeedTaxonomy {
   ]);
 
   // 14. Comedy
-  addGenre('comedy', 'Comedy', [23], 14, [
+  addGenre('comedy', 'Comedy', [23, 34, 24], 14, [
     {
       id: 'com_standup',
       name: 'Stand-up Specials & Comedy Sets',
@@ -806,7 +906,7 @@ export function getSeedTaxonomy(): SeedTaxonomy {
   ]);
 
   // 15. Lifestyle and Vlogs
-  addGenre('lifestyle', 'Lifestyle and Vlogs', [22], 15, [
+  addGenre('lifestyle', 'Lifestyle and Vlogs', [22, 26], 15, [
     {
       id: 'life_minimalism',
       name: 'Minimalism & Simple Living',
@@ -956,6 +1056,163 @@ export function getSeedTaxonomy(): SeedTaxonomy {
         { term: 'entertainment industry drama', weight: 3 },
         { term: 'celeb relationship timeline', weight: 2 },
         { term: 'paparazzi footage exclusive report', weight: 2 }
+      ],
+      exclude: []
+    }
+  ]);
+
+  // 18. Sports
+  addGenre('sports', 'Sports', [17], 18, [
+    {
+      id: 'spt_football',
+      name: 'Football & Soccer',
+      include: [
+        { term: 'football highlights', weight: 3 },
+        { term: 'soccer match', weight: 3 },
+        { term: 'champions league', weight: 3 },
+        { term: 'premier league', weight: 3 },
+        { term: 'world cup', weight: 2 },
+        { term: 'tactical analysis', weight: 2 }
+      ],
+      exclude: []
+    },
+    {
+      id: 'spt_basketball',
+      name: 'Basketball & NBA',
+      include: [
+        { term: 'nba highlights', weight: 3 },
+        { term: 'basketball', weight: 3 },
+        { term: 'playoff game', weight: 2 },
+        { term: 'slam dunk', weight: 2 },
+        { term: 'nba analysis', weight: 3 }
+      ],
+      exclude: []
+    },
+    {
+      id: 'spt_cricket_racket',
+      name: 'Cricket, Tennis & Racket Sports',
+      include: [
+        { term: 'cricket highlights', weight: 3 },
+        { term: 'test match', weight: 2 },
+        { term: 'tennis grand slam', weight: 3 },
+        { term: 'badminton', weight: 2 },
+        { term: 'ipl cricket', weight: 3 }
+      ],
+      exclude: []
+    },
+    {
+      id: 'spt_combat',
+      name: 'Combat Sports & Athletics',
+      include: [
+        { term: 'ufc fight', weight: 3 },
+        { term: 'boxing match', weight: 3 },
+        { term: 'mma breakdown', weight: 3 },
+        { term: 'olympics athletics', weight: 2 },
+        { term: 'wrestling championship', weight: 2 }
+      ],
+      exclude: []
+    }
+  ]);
+
+  // 19. Pets and Animals
+  addGenre('pets', 'Pets and Animals', [15], 19, [
+    {
+      id: 'pet_dogs',
+      name: 'Dogs & Training',
+      include: [
+        { term: 'dog training', weight: 3 },
+        { term: 'puppy care', weight: 3 },
+        { term: 'golden retriever', weight: 2 },
+        { term: 'dog behavior', weight: 3 },
+        { term: 'dog breed', weight: 2 }
+      ],
+      exclude: []
+    },
+    {
+      id: 'pet_cats',
+      name: 'Cats & Felines',
+      include: [
+        { term: 'cat behavior', weight: 3 },
+        { term: 'kitten rescue', weight: 3 },
+        { term: 'cat care', weight: 2 },
+        { term: 'tabby cat', weight: 2 },
+        { term: 'feline health', weight: 3 }
+      ],
+      exclude: []
+    },
+    {
+      id: 'pet_wildlife',
+      name: 'Wildlife & Nature',
+      include: [
+        { term: 'wildlife documentary', weight: 3 },
+        { term: 'nature safari', weight: 3 },
+        { term: 'ocean marine life', weight: 3 },
+        { term: 'bird watching', weight: 2 },
+        { term: 'animal kingdom', weight: 2 }
+      ],
+      exclude: []
+    },
+    {
+      id: 'pet_aquarium',
+      name: 'Aquariums & Exotic Pets',
+      include: [
+        { term: 'aquarium aquascape', weight: 3 },
+        { term: 'planted tank', weight: 3 },
+        { term: 'terrarium build', weight: 3 },
+        { term: 'reef tank', weight: 2 },
+        { term: 'reptile care', weight: 2 }
+      ],
+      exclude: []
+    }
+  ]);
+
+  // 20. Nonprofits and Activism
+  addGenre('nonprofits', 'Nonprofits and Activism', [29], 20, [
+    {
+      id: 'np_charity',
+      name: 'Charity & Humanitarian Aid',
+      include: [
+        { term: 'humanitarian aid', weight: 3 },
+        { term: 'charity relief', weight: 3 },
+        { term: 'nonprofit organization', weight: 3 },
+        { term: 'food bank', weight: 2 },
+        { term: 'disaster relief', weight: 3 }
+      ],
+      exclude: []
+    },
+    {
+      id: 'np_climate',
+      name: 'Climate & Conservation',
+      include: [
+        { term: 'climate change action', weight: 3 },
+        { term: 'ocean cleanup', weight: 3 },
+        { term: 'reforestation project', weight: 3 },
+        { term: 'wildlife conservation', weight: 3 },
+        { term: 'renewable transition', weight: 2 }
+      ],
+      exclude: []
+    },
+    {
+      id: 'np_civic',
+      name: 'Civic & Social Advocacy',
+      include: [
+        { term: 'human rights advocacy', weight: 3 },
+        { term: 'civic engagement', weight: 3 },
+        { term: 'community organizing', weight: 3 },
+        { term: 'public education access', weight: 2 },
+        { term: 'legal aid clinic', weight: 2 }
+      ],
+      exclude: []
+    },
+    {
+      id: 'np_volunteer',
+      name: 'Community Volunteering',
+      include: [
+        { term: 'community volunteering', weight: 3 },
+        { term: 'mutual aid', weight: 3 },
+        { term: 'animal shelter volunteer', weight: 3 },
+        { term: 'habitat build', weight: 2 },
+        { term: 'philanthropy impact', weight: 2 }
       ],
       exclude: []
     }

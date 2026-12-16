@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import fs from 'fs';
 import path from 'path';
-import { parseWatchPageHtml } from '../../src/enrichment/watchPageProvider';
-import { parseIsoDuration } from '../../src/enrichment/dataApiProvider';
+import { parseWatchPageHtml, parseCategoryNameToId } from '../../src/enrichment/watchPageProvider';
+import { DataApiProvider, parseIsoDuration, parseTopicCategoryUrls } from '../../src/enrichment/dataApiProvider';
 import { EnrichmentQueue } from '../../src/enrichment/enrichmentQueue';
 import { MetadataProvider, EnrichedMetadata } from '../../src/enrichment/types';
 
@@ -19,6 +19,55 @@ describe('Watch Page HTML Parser', () => {
     expect(meta?.description).toContain('superconducting qubits');
     expect(meta?.isLive).toBe(false);
     expect(meta?.ytCategoryId).toBe(28); // Science & Technology
+  });
+
+  it('maps extended YouTube category names to numeric IDs', () => {
+    expect(parseCategoryNameToId('Pets & Animals')).toBe(15);
+    expect(parseCategoryNameToId('Nonprofits & Activism')).toBe(29);
+    expect(parseCategoryNameToId('Sports')).toBe(17);
+  });
+});
+
+describe('Data API Provider Topic & Batch Parsing', () => {
+  it('parses Wikipedia topicCategories URLs into readable terms', () => {
+    expect(
+      parseTopicCategoryUrls([
+        'https://en.wikipedia.org/wiki/Hip_hop_music',
+        'https://en.wikipedia.org/wiki/Video_game_culture'
+      ])
+    ).toEqual(['hip hop music', 'video game culture']);
+  });
+
+  it('parses snippet, contentDetails, and topicDetails from Data API response', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        items: [
+          {
+            id: 'abc123DEF45',
+            snippet: {
+              categoryId: '20',
+              description: 'Elden Ring boss guide',
+              tags: ['elden ring', 'rpg'],
+              liveBroadcastContent: 'none'
+            },
+            contentDetails: { duration: 'PT12M30S' },
+            topicDetails: {
+              topicCategories: ['https://en.wikipedia.org/wiki/Video_game_culture']
+            }
+          }
+        ]
+      })
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const provider = new DataApiProvider('test-key');
+    const batch = await provider.fetchBatchMetadata(['abc123DEF45']);
+    expect(batch['abc123DEF45'].ytCategoryId).toBe(20);
+    expect(batch['abc123DEF45'].durationSec).toBe(750);
+    expect(batch['abc123DEF45'].topicCategories).toEqual(['video game culture']);
+
+    vi.unstubAllGlobals();
   });
 });
 

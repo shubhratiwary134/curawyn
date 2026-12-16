@@ -1,5 +1,6 @@
-import { patchSettings } from '../platform/settingsStore';
+import { getSettings, patchSettings } from '../platform/settingsStore';
 import { extractVideoId } from '../content/extractCard';
+import { DataApiProvider } from '../enrichment/dataApiProvider';
 
 const MENU_BLOCK_VIDEO = 'yfc_block_video';
 const MENU_BLOCK_CHANNEL = 'yfc_block_channel';
@@ -60,7 +61,7 @@ chrome.contextMenus.onClicked.addListener(async (info, _tab) => {
       let handle: string | undefined;
 
       if (url.pathname.startsWith('/@')) {
-        handle = url.pathname.slice(1).split('/')[0];
+        handle = url.pathname.slice(2).split('/')[0];
         channelId = handle;
       } else if (url.pathname.includes('/channel/')) {
         channelId = url.pathname.split('/channel/')[1].split('/')[0];
@@ -91,4 +92,73 @@ chrome.contextMenus.onClicked.addListener(async (info, _tab) => {
       // Ignore URL parse error
     }
   }
+});
+
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  if (!message || typeof message !== 'object') return false;
+
+  if (message.type === 'YFC_FETCH_DATA_API_BATCH') {
+    const videoIds = Array.isArray(message.videoIds)
+      ? (message.videoIds as string[]).filter((id) => typeof id === 'string' && id.length > 0)
+      : [];
+
+    (async () => {
+      try {
+        const settings = await getSettings();
+        const apiKey = settings.enrichment.dataApiKey;
+        if (!apiKey || videoIds.length === 0) {
+          sendResponse({ ok: true, results: {}, reason: 'no_api_key_or_ids' });
+          return;
+        }
+
+        const provider = new DataApiProvider(apiKey);
+        const hasPerm = await provider.hasHostPermission();
+        if (!hasPerm) {
+          sendResponse({ ok: false, results: {}, reason: 'missing_host_permission' });
+          return;
+        }
+
+        const results = await provider.fetchBatchMetadata(videoIds);
+        sendResponse({ ok: true, results });
+      } catch (err) {
+        sendResponse({
+          ok: false,
+          results: {},
+          reason: err instanceof Error ? err.message : String(err)
+        });
+      }
+    })();
+
+    return true;
+  }
+
+  if (message.type === 'YFC_TEST_DATA_API') {
+    (async () => {
+      try {
+        const settings = await getSettings();
+        const apiKey = typeof message.apiKey === 'string' ? message.apiKey : settings.enrichment.dataApiKey;
+        if (!apiKey) {
+          sendResponse({ ok: false, error: 'No API key configured.' });
+          return;
+        }
+        const provider = new DataApiProvider(apiKey);
+        const hasPerm = await provider.hasHostPermission();
+        if (!hasPerm) {
+          sendResponse({
+            ok: false,
+            error: 'Missing host permission for https://www.googleapis.com/*. Click "Request Host Permission" first.'
+          });
+          return;
+        }
+        const res = await provider.testApiKey();
+        sendResponse(res);
+      } catch (err) {
+        sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) });
+      }
+    })();
+
+    return true;
+  }
+
+  return false;
 });

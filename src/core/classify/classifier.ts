@@ -30,17 +30,23 @@ export function classifyVideo(meta: VideoMeta, settings: Settings): Classificati
     };
   }
 
-  // 3. Keyword Scoring Rules
+  // 3. Keyword + Category Scoring Rules
   const scored = scoreSubgenres(meta, settings);
   const contentTypes = detectContentTypes(meta);
 
   if (scored.topSubgenre) {
+    const hasEnrichment = Boolean(
+      meta.ytCategoryId ||
+        meta.description ||
+        (meta.tags && meta.tags.length > 0) ||
+        (meta.topicCategories && meta.topicCategories.length > 0)
+    );
     return {
       genreId: scored.genreId,
       subgenreId: scored.subgenreId,
       contentTypes,
       confidence: scored.confidence,
-      source: 'rules'
+      source: hasEnrichment ? 'enriched' : 'rules'
     };
   }
 

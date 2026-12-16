@@ -20,6 +20,7 @@ export const SELECTORS = {
   titles: [
     '#video-title', // Verified standard title element
     '#video-title-link', // UNVERIFIED alternative title link
+    '.yt-lockup-metadata-view-model-wiz__title', // Modern YouTube lockup title
     '.yt-lockup-metadata-view-model__title', // UNVERIFIED newer lockup title class
     'h3 a', // Fallback standard link inside heading
     'a#thumbnail[title]' // Title stored in thumbnail tooltip
@@ -39,6 +40,7 @@ export const SELECTORS = {
     'ytd-channel-name a', // Verified primary channel name link
     '#channel-name a', // Verified fallback channel link
     '#owner-name a', // UNVERIFIED watch page owner link
+    '.yt-content-metadata-view-model-wiz__metadata-row a', // Modern YouTube lockup channel link
     '.yt-lockup-metadata-view-model__subtitle a', // UNVERIFIED lockup subtitle link
     'a[href^="/@"]', // Universal handle link fallback
     'a[href^="/channel/"]', // Universal UC channel link fallback
@@ -50,6 +52,7 @@ export const SELECTORS = {
   durationBadges: [
     'ytd-thumbnail-overlay-time-status-renderer span#text', // Verified legacy overlay time
     'span.ytd-thumbnail-overlay-time-status-renderer', // Verified alternate overlay span
+    '.yt-badge-shape__text', // Modern YouTube badge shape text
     '.yt-badge-shape__label', // UNVERIFIED newer badge shape label
     'badge-shape .yt-core-attributed-string', // UNVERIFIED newer core badge string
     '#overlays ytd-thumbnail-overlay-time-status-renderer' // Fallback overlay container
@@ -97,7 +100,8 @@ export const SELECTORS = {
 
   // Containers for infinite scroll / continuation
   feedContainers: [
-    'ytd-rich-grid-renderer #contents', // Verified home feed contents container
+    'ytd-rich-grid-renderer #contents.ytd-rich-grid-renderer', // Verified home feed contents container
+    'ytd-rich-grid-renderer #contents', // Home feed fallback
     'ytd-section-list-renderer #contents', // Verified subscriptions / explore container
     'ytd-watch-next-secondary-results-renderer #items', // Verified watch sidebar items
     '#secondary-inner #contents' // UNVERIFIED watch sidebar secondary inner

@@ -1,34 +1,53 @@
 import { EnrichedMetadata, MetadataProvider } from './types';
 
 /**
+ * Extracts a balanced JSON object starting at `startIdx` (pointing at `{`).
+ */
+function extractBalancedJson(source: string, startIdx: number): string | null {
+  if (source[startIdx] !== '{') return null;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+
+  for (let i = startIdx; i < source.length; i++) {
+    const ch = source[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (ch === '\\' && inString) {
+      escaped = true;
+      continue;
+    }
+    if (ch === '"') {
+      inString = !inString;
+      continue;
+    }
+    if (!inString) {
+      if (ch === '{') depth++;
+      else if (ch === '}') {
+        depth--;
+        if (depth === 0) {
+          return source.slice(startIdx, i + 1);
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/**
  * Extracts and parses ytInitialPlayerResponse JSON from a watch page HTML string.
  */
 export function parseWatchPageHtml(html: string, videoId: string): EnrichedMetadata | null {
   try {
     let jsonStr: string | null = null;
 
-    // Pattern 1: ytInitialPlayerResponse = { ... };
-    const marker = 'ytInitialPlayerResponse = ';
-    const startIdx = html.indexOf(marker);
-    if (startIdx !== -1) {
-      const sub = html.slice(startIdx + marker.length);
-      // Find end of JS statement
-      const endIdx = sub.indexOf(';</script>');
-      if (endIdx !== -1) {
-        jsonStr = sub.slice(0, endIdx);
-      } else {
-        const altEnd = sub.indexOf('};');
-        if (altEnd !== -1) {
-          jsonStr = sub.slice(0, altEnd + 1);
-        }
-      }
-    }
-
-    // Pattern 2: var ytInitialPlayerResponse = { ... }
-    if (!jsonStr) {
-      const match = html.match(/var\s+ytInitialPlayerResponse\s*=\s*({.+?});/s);
-      if (match) {
-        jsonStr = match[1];
+    const markerMatch = html.match(/(?:var\s+)?ytInitialPlayerResponse\s*=\s*\{/);
+    if (markerMatch && markerMatch.index !== undefined) {
+      const braceIdx = html.indexOf('{', markerMatch.index);
+      if (braceIdx !== -1) {
+        jsonStr = extractBalancedJson(html, braceIdx);
       }
     }
 
@@ -58,10 +77,8 @@ export function parseWatchPageHtml(html: string, videoId: string): EnrichedMetad
 
     const isLive = Boolean(videoDetails.isLiveContent);
 
-    // YouTube category ID can be in category field or numeric
     let ytCategoryId: number | undefined;
     if (typeof playerMicroformat.category === 'string') {
-      // Map category name to ID or parse
       ytCategoryId = parseCategoryNameToId(playerMicroformat.category);
     }
 
@@ -71,7 +88,8 @@ export function parseWatchPageHtml(html: string, videoId: string): EnrichedMetad
       tags,
       durationSec,
       isLive,
-      ytCategoryId
+      ytCategoryId,
+      source: 'watch-page'
     };
   } catch (err) {
     console.warn('[YFC] Failed to parse watch page HTML:', err);
@@ -79,21 +97,30 @@ export function parseWatchPageHtml(html: string, videoId: string): EnrichedMetad
   }
 }
 
-function parseCategoryNameToId(catName: string): number | undefined {
-  const norm = catName.toLowerCase();
+export function parseCategoryNameToId(catName: string): number | undefined {
+  const norm = catName.toLowerCase().trim();
   if (norm.includes('film') || norm.includes('animation')) return 1;
   if (norm.includes('auto') || norm.includes('vehicle')) return 2;
   if (norm.includes('music')) return 10;
+  if (norm.includes('pet') || norm.includes('animal')) return 15;
   if (norm.includes('sport')) return 17;
-  if (norm.includes('travel')) return 19;
-  if (norm.includes('gaming')) return 20;
+  if (norm.includes('short movie')) return 18;
+  if (norm.includes('travel') || norm.includes('event')) return 19;
+  if (norm.includes('gaming') || norm.includes('game')) return 20;
+  if (norm.includes('videoblog')) return 21;
   if (norm.includes('people') || norm.includes('blog')) return 22;
   if (norm.includes('comedy')) return 23;
   if (norm.includes('entertainment')) return 24;
   if (norm.includes('news') || norm.includes('politics')) return 25;
-  if (norm.includes('howto') || norm.includes('style')) return 26;
+  if (norm.includes('howto') || norm.includes('how-to') || norm.includes('style')) return 26;
   if (norm.includes('education')) return 27;
   if (norm.includes('science') || norm.includes('technology')) return 28;
+  if (norm.includes('nonprofit') || norm.includes('activism')) return 29;
+  if (norm.includes('movie')) return 30;
+  if (norm.includes('anime')) return 31;
+  if (norm.includes('documentary')) return 35;
+  if (norm.includes('show')) return 43;
+  if (norm.includes('trailer')) return 44;
   return undefined;
 }
 
@@ -105,7 +132,7 @@ export class WatchPageProvider implements MetadataProvider {
       const resp = await fetch(`/watch?v=${encodeURIComponent(videoId)}`, {
         credentials: 'same-origin',
         headers: {
-          'Accept': 'text/html'
+          Accept: 'text/html'
         }
       });
 

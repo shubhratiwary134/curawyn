@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Settings } from '../../core/types';
+import { YT_CATEGORIES, YT_CATEGORY_LIST } from '../../core/taxonomy/ytCategories';
 import {
   createGenre,
   updateGenre,
@@ -21,10 +22,23 @@ export const GenresManager: React.FC<Props> = ({ settings, onUpdateSettings }) =
   const [expandedGenres, setExpandedGenres] = useState<Record<string, boolean>>({});
   const [editingSubgenreKeywords, setEditingSubgenreKeywords] = useState<string | null>(null);
   const [newGenreName, setNewGenreName] = useState('');
+  const [newGenreCategoryIds, setNewGenreCategoryIds] = useState('');
   const [newSubgenreNames, setNewSubgenreNames] = useState<Record<string, string>>({});
   const [editingNameId, setEditingNameId] = useState<string | null>(null);
   const [tempName, setTempName] = useState('');
+  const [editingCategoryGenreId, setEditingCategoryGenreId] = useState<string | null>(null);
+  const [tempCategoryIds, setTempCategoryIds] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const parseCategoryIdInput = (raw: string): number[] => {
+    const nums = raw
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((s) => Number(s))
+      .filter((n) => Number.isInteger(n) && n > 0);
+    return Array.from(new Set(nums));
+  };
 
   const toggleExpand = (genreId: string) => {
     setExpandedGenres((prev) => ({ ...prev, [genreId]: !prev[genreId] }));
@@ -33,6 +47,7 @@ export const GenresManager: React.FC<Props> = ({ settings, onUpdateSettings }) =
   const handleAddGenre = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newGenreName.trim()) return;
+    const ytCategoryIds = parseCategoryIdInput(newGenreCategoryIds);
     try {
       setErrorMsg(null);
       const id = 'genre_' + Date.now();
@@ -44,11 +59,12 @@ export const GenresManager: React.FC<Props> = ({ settings, onUpdateSettings }) =
           blocked: false,
           duration: null,
           contentTypes: null,
-          ytCategoryIds: [],
+          ytCategoryIds,
           builtIn: false
         })
       );
       setNewGenreName('');
+      setNewGenreCategoryIds('');
       setExpandedGenres((prev) => ({ ...prev, [id]: true }));
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : String(err));
@@ -152,14 +168,15 @@ export const GenresManager: React.FC<Props> = ({ settings, onUpdateSettings }) =
       )}
 
       {/* Add new genre form */}
-      <form onSubmit={handleAddGenre} style={{ display: 'flex', gap: '8px' }}>
+      <form onSubmit={handleAddGenre} style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
         <input
           type="text"
+          data-testid="new-genre-name-input"
           placeholder="New custom genre name..."
           value={newGenreName}
           onChange={(e) => setNewGenreName(e.target.value)}
           style={{
-            flex: 1,
+            flex: '1 1 220px',
             padding: '8px 12px',
             backgroundColor: '#1f1f1f',
             color: '#fff',
@@ -167,8 +184,52 @@ export const GenresManager: React.FC<Props> = ({ settings, onUpdateSettings }) =
             borderRadius: '4px'
           }}
         />
+        <input
+          type="text"
+          data-testid="new-genre-category-ids-input"
+          placeholder="YT Category IDs (e.g. 10, 20)"
+          value={newGenreCategoryIds}
+          onChange={(e) => setNewGenreCategoryIds(e.target.value)}
+          style={{
+            flex: '0 1 200px',
+            padding: '8px 12px',
+            backgroundColor: '#1f1f1f',
+            color: '#fff',
+            border: '1px solid #333',
+            borderRadius: '4px'
+          }}
+        />
+        <select
+          aria-label="Pick YouTube Category"
+          value=""
+          onChange={(e) => {
+            const val = e.target.value;
+            if (!val) return;
+            const current = parseCategoryIdInput(newGenreCategoryIds);
+            const num = Number(val);
+            if (!current.includes(num)) {
+              setNewGenreCategoryIds([...current, num].join(', '));
+            }
+          }}
+          style={{
+            padding: '8px 10px',
+            backgroundColor: '#1f1f1f',
+            color: '#ccc',
+            border: '1px solid #333',
+            borderRadius: '4px',
+            fontSize: '13px'
+          }}
+        >
+          <option value="">+ Pick YT Category...</option>
+          {YT_CATEGORY_LIST.map((cat) => (
+            <option key={cat.id} value={cat.id}>
+              {cat.id}: {cat.name}
+            </option>
+          ))}
+        </select>
         <button
           type="submit"
+          data-testid="add-genre-submit-btn"
           style={{
             padding: '8px 16px',
             backgroundColor: '#065fd4',
@@ -293,6 +354,62 @@ export const GenresManager: React.FC<Props> = ({ settings, onUpdateSettings }) =
                   <span style={{ fontSize: '12px', color: '#777' }}>
                     ({subgenres.length} subgenres)
                   </span>
+
+                  {editingCategoryGenreId === genre.id ? (
+                    <input
+                      type="text"
+                      value={tempCategoryIds}
+                      autoFocus
+                      placeholder="e.g. 10, 20"
+                      onChange={(e) => setTempCategoryIds(e.target.value)}
+                      onBlur={async () => {
+                        const parsedIds = parseCategoryIdInput(tempCategoryIds);
+                        await onUpdateSettings((prev) =>
+                          updateGenre(prev, genre.id, { ytCategoryIds: parsedIds })
+                        );
+                        setEditingCategoryGenreId(null);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          (e.target as HTMLInputElement).blur();
+                        }
+                      }}
+                      style={{
+                        width: '110px',
+                        padding: '2px 6px',
+                        backgroundColor: '#222',
+                        color: '#fff',
+                        border: '1px solid #555',
+                        borderRadius: '3px',
+                        fontSize: '11px'
+                      }}
+                    />
+                  ) : (
+                    <span
+                      onClick={() => {
+                        setEditingCategoryGenreId(genre.id);
+                        setTempCategoryIds((genre.ytCategoryIds || []).join(', '));
+                      }}
+                      title={
+                        genre.ytCategoryIds?.length
+                          ? `YouTube Categories: ${genre.ytCategoryIds
+                              .map((id) => `${id} (${YT_CATEGORIES[id]?.name || 'Custom'})`)
+                              .join(', ')} — click to edit`
+                          : 'No YouTube Category IDs mapped — click to add'
+                      }
+                      style={{
+                        fontSize: '11px',
+                        padding: '2px 6px',
+                        backgroundColor: '#242424',
+                        border: '1px solid #383838',
+                        borderRadius: '3px',
+                        color: genre.ytCategoryIds?.length ? '#7ab8ff' : '#888',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      YT IDs: {genre.ytCategoryIds?.length ? genre.ytCategoryIds.join(',') : 'none'}
+                    </span>
+                  )}
                 </div>
 
                 {/* Genre controls */}

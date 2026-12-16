@@ -61,7 +61,7 @@ describe('GenresManager UI', () => {
     expect(screen.getByText('Web Development')).toBeInTheDocument();
 
     // Click Keywords button for Web Development
-    const keywordsBtn = screen.getByRole('button', { name: /keywords/i });
+    const keywordsBtn = screen.getAllByRole('button', { name: /keywords/i })[0];
     fireEvent.click(keywordsBtn);
 
     expect(screen.getByTestId('keyword-editor-prog_web')).toBeInTheDocument();
@@ -86,5 +86,26 @@ describe('GenresManager UI', () => {
     fireEvent.click(expandBtn);
 
     expect(screen.getByTestId('subgenre-parent-blocked-prog_web')).toBeInTheDocument();
+  });
+
+  it('creates custom genre with specified YouTube Category IDs', () => {
+    const handleUpdate = vi.fn().mockImplementation((updater) => {
+      const next = updater(DEFAULT_SETTINGS);
+      const custom = Object.values(next.genres).find((g) => g.name === 'Anime & AMVs');
+      expect(custom).toBeDefined();
+      expect(custom?.ytCategoryIds).toEqual([1, 31]);
+      return Promise.resolve();
+    });
+
+    render(<GenresManager settings={DEFAULT_SETTINGS} onUpdateSettings={handleUpdate} />);
+    const nameInput = screen.getByTestId('new-genre-name-input');
+    const catInput = screen.getByTestId('new-genre-category-ids-input');
+    const submitBtn = screen.getByTestId('add-genre-submit-btn');
+
+    fireEvent.change(nameInput, { target: { value: 'Anime & AMVs' } });
+    fireEvent.change(catInput, { target: { value: '1, 31' } });
+    fireEvent.click(submitBtn);
+
+    expect(handleUpdate).toHaveBeenCalledTimes(1);
   });
 });

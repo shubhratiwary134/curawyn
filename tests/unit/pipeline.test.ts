@@ -184,7 +184,7 @@ it('Step 3 (Live policy): blocks live stream when liveStreams = block', async ()
     expect(decision.reason).toBe('allowed');
   });
 
-  it('runs only blacklist on blacklistOnly surface (e.g. channel page)', () => {
+  it('runs only blacklist on blacklistOnly surface (e.g. channel page)', async () => {
     const disabledGenreSettings: Settings = {
       ...activeSettings,
       genres: {
@@ -196,7 +196,7 @@ it('Step 3 (Live policy): blocks live stream when liveStreams = block', async ()
       }
     };
     // Disabled genre does NOT block on blacklistOnly
-    const decAllowed = evaluatePipeline(sampleMeta, sampleClassification, disabledGenreSettings, 'channel', 'blacklistOnly');
+    const decAllowed = await evaluatePipeline(sampleMeta, sampleClassification, disabledGenreSettings, 'channel', 'blacklistOnly');
     expect(decAllowed.action).toBe('show');
 
     // But blacklisted channel DOES block on blacklistOnly
@@ -209,13 +209,13 @@ it('Step 3 (Live policy): blocks live stream when liveStreams = block', async ()
         }
       }
     };
-    const decBlocked = evaluatePipeline(sampleMeta, sampleClassification, blacklistedSettings, 'channel', 'blacklistOnly');
+    const decBlocked = await evaluatePipeline(sampleMeta, sampleClassification, blacklistedSettings, 'channel', 'blacklistOnly');
     expect(decBlocked.action).toBe('hide');
     expect(decBlocked.reason).toBe('blacklist_channel');
   });
 
   // PASSTHROUGH MODE:
-  it('returns passthrough when onboarding is not done', () => {
+  it('returns passthrough when onboarding is not done', async () => {
     const unboarded: Settings = {
       ...activeSettings,
       onboardingDone: false

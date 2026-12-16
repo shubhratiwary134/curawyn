@@ -27,12 +27,12 @@ describe('Blacklist Functionality', () => {
       blacklist: {
         ...DEFAULT_SETTINGS.blacklist,
         videos: {
-          blocked123: { title: 'Toxic Clickbait', addedAt: Date.now() }
+          blocked1234: { title: 'Toxic Clickbait', addedAt: Date.now() }
         }
       }
     };
 
-    const intercepted = checkDirectBlockedUrl(settings, 'https://www.youtube.com/watch?v=blocked123');
+    const intercepted = checkDirectBlockedUrl(settings, 'https://www.youtube.com/watch?v=blocked1234');
     expect(intercepted).toBe(true);
 
     const interstitial = document.getElementById('yfc-blocked-interstitial');

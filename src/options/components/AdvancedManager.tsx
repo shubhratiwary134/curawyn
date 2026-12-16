@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Settings, SurfaceId, SurfaceMode } from '../../core/types';
 import { SettingsSchema } from '../../core/schema';
 import { SURFACE_REGISTRY } from '../../content/surfaces';
 import { DEFAULT_SETTINGS } from '../../core/defaults';
+import { DataApiProvider } from '../../enrichment/dataApiProvider';
 
 interface Props {
   settings: Settings;
@@ -13,6 +14,16 @@ export const AdvancedManager: React.FC<Props> = ({ settings, onUpdateSettings })
   const [importError, setImportError] = useState<string | null>(null);
   const [importSuccess, setImportSuccess] = useState<string | null>(null);
   const [permStatus, setPermStatus] = useState<string | null>(null);
+  const [hasApiPerm, setHasApiPerm] = useState<boolean | null>(null);
+  const [apiTestStatus, setApiTestStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof chrome !== 'undefined' && chrome.permissions?.contains) {
+      chrome.permissions.contains({ origins: ['https://www.googleapis.com/*'] }, (granted) => {
+        setHasApiPerm(Boolean(granted));
+      });
+    }
+  }, []);
 
   const handleSurfaceModeChange = async (surfaceId: SurfaceId, mode: SurfaceMode) => {
     await onUpdateSettings((prev) => ({
@@ -36,6 +47,7 @@ export const AdvancedManager: React.FC<Props> = ({ settings, onUpdateSettings })
           origins: ['https://www.googleapis.com/*']
         },
         (granted) => {
+          setHasApiPerm(Boolean(granted));
           if (granted) {
             setPermStatus('Host permission granted for https://www.googleapis.com/*');
           } else {
@@ -45,6 +57,35 @@ export const AdvancedManager: React.FC<Props> = ({ settings, onUpdateSettings })
       );
     } catch (err) {
       setPermStatus(String(err));
+    }
+  };
+
+  const handleTestDataApi = async () => {
+    if (!settings.enrichment.dataApiKey) {
+      setApiTestStatus('Please enter and save a YouTube Data API v3 key first.');
+      return;
+    }
+    setApiTestStatus('Testing YouTube Data API v3...');
+    try {
+      const provider = new DataApiProvider(settings.enrichment.dataApiKey);
+      const perm = await provider.hasHostPermission();
+      setHasApiPerm(perm);
+      if (!perm) {
+        setApiTestStatus('Missing host permission for https://www.googleapis.com/*. Click "Request Host Permission" first.');
+        return;
+      }
+      const res = await provider.testApiKey();
+      if (res.ok && res.sample) {
+        setApiTestStatus(
+          `Connected! Sample video categoryId=${res.sample.ytCategoryId ?? 'none'}, topics=[${(
+            res.sample.topicCategories || []
+          ).join(', ')}]`
+        );
+      } else {
+        setApiTestStatus(`API test failed: ${res.error || 'Unknown error'}`);
+      }
+    } catch (err) {
+      setApiTestStatus(`API test error: ${err instanceof Error ? err.message : String(err)}`);
     }
   };
 
@@ -344,8 +385,31 @@ export const AdvancedManager: React.FC<Props> = ({ settings, onUpdateSettings })
               >
                 Request Host Permission
               </button>
+              <button
+                type="button"
+                data-testid="test-data-api-btn"
+                onClick={handleTestDataApi}
+                style={{
+                  padding: '6px 12px',
+                  backgroundColor: '#065fd4',
+                  color: '#fff',
+                  border: 'none',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  fontSize: '12px'
+                }}
+              >
+                Test API Key
+              </button>
+            </div>
+            <div style={{ fontSize: '12px', color: '#aaa', marginTop: '6px' }}>
+              Key stored: <strong>{settings.enrichment.dataApiKey ? 'Yes' : 'No'}</strong> | Host permission (https://www.googleapis.com/*):{' '}
+              <strong>
+                {hasApiPerm === null ? 'Unknown' : hasApiPerm ? 'Granted' : 'Not granted'}
+              </strong>
             </div>
             {permStatus && <div style={{ fontSize: '12px', color: '#2ecc71', marginTop: '4px' }}>{permStatus}</div>}
+            {apiTestStatus && <div style={{ fontSize: '12px', color: '#3ea6ff', marginTop: '4px' }}>{apiTestStatus}</div>}
           </div>
         </div>
       </div>

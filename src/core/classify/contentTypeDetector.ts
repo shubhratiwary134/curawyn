@@ -7,7 +7,7 @@ export function detectContentTypes(meta: VideoMeta): ContentTypeId[] {
 
   // 1. Tutorial
   if (
-    /\b(how to|tutorial|guide|step by step|walkthrough|beginner's guide|course|crash course|build a|learn)\b/i.test(
+    /\b(how to|tutorial|guide|step by step|walkthrough|beginner's guide|for beginners|course|crash course|build a|building a|learn|mastering|recipe|technique|routine|workflow|secrets)\b/i.test(
       title
     )
   ) {
@@ -21,7 +21,7 @@ export function detectContentTypes(meta: VideoMeta): ContentTypeId[] {
 
   // 3. Review
   if (
-    /\b(review|ownership|long.?term review|impressions|hands on|worth it|tested for|honest thoughts)\b/i.test(
+    /\b(review|critique|ownership|long.?term review|impressions|hands on|worth it|tested for|honest thoughts)\b/i.test(
       title
     )
   ) {
@@ -30,7 +30,7 @@ export function detectContentTypes(meta: VideoMeta): ContentTypeId[] {
 
   // 4. Documentary
   if (
-    /\b(documentary|the story of|history of|rise and fall|retrospective|investigation|the rise of)\b/i.test(
+    /\b(documentary|the story of|history|rise and fall|retrospective|investigation|the rise of|mission to|industrial revolution|ancient civilization)\b/i.test(
       title
     )
   ) {
@@ -58,7 +58,7 @@ export function detectContentTypes(meta: VideoMeta): ContentTypeId[] {
 
   // 7. Analysis & Breakdown
   if (
-    /\b(analysis|breakdown|explaining|explained|deep dive|case study|why .* failed|why .* succeeded)\b/i.test(
+    /\b(analysis|breakdown|explaining|explained|deep dive|case study|system design|at scale|refactoring|strategic balance|foreign policy|why .* failed|why .* succeeded)\b/i.test(
       title
     )
   ) {
@@ -67,7 +67,7 @@ export function detectContentTypes(meta: VideoMeta): ContentTypeId[] {
 
   // 8. Educational
   if (
-    /\b(lecture|lesson|calculus|fundamentals|theory|physics|mechanics|introduction to)\b/i.test(
+    /\b(lecture|lesson|calculus|algebra|fundamentals|theory|physics|mechanics|introduction to|the science of|how .* works)\b/i.test(
       title
     )
   ) {
@@ -94,13 +94,13 @@ export function detectContentTypes(meta: VideoMeta): ContentTypeId[] {
   }
 
   // 12. List & Compilation
-  if (/\b(top\s*\d+|best\s*\d+|\d+\s*ways|\d+\s*tips|tier list|ranked|ranking)\b/i.test(title)) {
+  if (/\b(top\s*\d+|best|\d+\s*ways|\d+\s*tips|tips|itinerary|\d+\s*days|tier list|ranked|ranking)\b/i.test(title)) {
     types.add('list');
   }
 
   // 13. Vlog & Experience
   if (
-    /\b(vlog|day in the life|my experience|living in|we visited|behind the scenes|travel vlog)\b/i.test(
+    /\b(vlog|day in the life|experience|living in|living on|we visited|behind the scenes|travel vlog)\b/i.test(
       title
     )
   ) {

@@ -1,4 +1,11 @@
 /* YouTube Feed Control baseline styles */
-[data-yfc-state="hidden"] {
+[data-yfc-state="hidden"],
+[data-yfc-state="pending"] {
   display: none !important;
+}
+
+@keyframes yfc-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

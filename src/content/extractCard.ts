@@ -65,7 +65,7 @@ export function extractChannelRef(cardEl: HTMLElement): ChannelRef | null {
   let handle: string | undefined;
 
   if (href.startsWith('/@')) {
-    handle = href.slice(1).split('/')[0];
+    handle = href.slice(2).split('/')[0].split('?')[0];
     channelId = handle; // Placeholder until resolved or known
   } else if (href.includes('/channel/')) {
     channelId = href.split('/channel/')[1].split('/')[0].split('?')[0];

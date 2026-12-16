@@ -215,4 +215,43 @@ describe('Classifier Benchmark Suite', () => {
     expect(res.subgenreId).toBe('prog_web');
     expect(res.contentTypes).toEqual(['tutorial']);
   });
+
+  it('classifies videos with YouTube category ID above threshold even without title keywords', () => {
+    const meta: VideoMeta = {
+      videoId: 'songVid1234',
+      title: 'Kendrick Lamar - Luther',
+      channel: { channelId: 'chK', name: 'KendrickLamarVEVO' },
+      durationSec: 210,
+      isShort: false,
+      isLive: false,
+      isUpcoming: false,
+      watchedPct: null,
+      ytCategoryId: 10 // Music
+    };
+
+    const res = classifyVideo(meta, DEFAULT_SETTINGS);
+    expect(res.genreId).toBe('music');
+    expect(res.confidence).toBeGreaterThanOrEqual(DEFAULT_SETTINGS.unclassified.confidenceThreshold);
+    expect(res.source).toBe('enriched');
+  });
+
+  it('uses YouTube Data API topicCategories Wikipedia signals for classification', () => {
+    const meta: VideoMeta = {
+      videoId: 'topicVid123',
+      title: 'Live Session #14',
+      channel: { channelId: 'chT', name: 'Studio Channel' },
+      durationSec: 600,
+      isShort: false,
+      isLive: false,
+      isUpcoming: false,
+      watchedPct: null,
+      ytCategoryId: 10,
+      topicCategories: ['hip hop music', 'music']
+    };
+
+    const res = classifyVideo(meta, DEFAULT_SETTINGS);
+    expect(res.genreId).toBe('music');
+    expect(res.subgenreId).toBe('mus_history');
+    expect(res.confidence).toBeGreaterThanOrEqual(0.5);
+  });
 });

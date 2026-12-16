@@ -60,8 +60,8 @@ describe('ShortsBlocker', () => {
   });
 
   it('redirects direct /shorts/URL to /watch?v= when directUrlBehavior = redirect', () => {
-    const originalReplace = window.location.replace;
-    window.location.replace = vi.fn();
+    const replaceMock = vi.fn();
+    vi.stubGlobal('location', { ...window.location, replace: replaceMock });
 
     const blocker = new ShortsBlocker({
       ...DEFAULT_SETTINGS,
@@ -74,9 +74,9 @@ describe('ShortsBlocker', () => {
 
     const handled = blocker.checkDirectShortsUrl('https://www.youtube.com/shorts/dQw4w9WgXcQ');
     expect(handled).toBe(true);
-    expect(window.location.replace).toHaveBeenCalledWith('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    expect(replaceMock).toHaveBeenCalledWith('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
 
-    window.location.replace = originalReplace;
+    vi.unstubAllGlobals();
   });
 
   it('renders blocked interstitial when directUrlBehavior = block', () => {

@@ -11,10 +11,19 @@ export type CardEvaluator = (
   settings: Settings
 ) => Promise<Decision> | Decision;
 
+export interface ContentObserverOptions {
+  prepareBatch?: (metas: VideoMeta[]) => Promise<void>;
+  onLoadingChange?: (isLoading: boolean, pendingCount: number, hasShownCards: boolean) => void;
+  onBatchComplete?: () => void;
+}
+
 export const defaultStubEvaluator: CardEvaluator = () => ({
   action: 'show',
   reason: 'allowed'
 });
+
+const OUTER_CARD_ANCESTORS =
+  'ytd-rich-item-renderer, ytd-video-renderer, ytd-grid-video-renderer, ytd-compact-video-renderer';
 
 export class ContentObserver {
   private observer: MutationObserver | null = null;
@@ -23,11 +32,24 @@ export class ContentObserver {
   private rafId: number | ReturnType<typeof setTimeout> | null = null;
   private settings: Settings;
   private evaluator: CardEvaluator;
+  private options: ContentObserverOptions;
   private antiFlickerStyle: HTMLStyleElement | null = null;
+  private activeBatches = 0;
+  private pendingCardCount = 0;
+  private sessionToken = 0;
 
-  constructor(settings: Settings, evaluator: CardEvaluator = defaultStubEvaluator) {
+  constructor(
+    settings: Settings,
+    evaluator: CardEvaluator = defaultStubEvaluator,
+    options: ContentObserverOptions = {}
+  ) {
     this.settings = settings;
     this.evaluator = evaluator;
+    this.options = options;
+  }
+
+  public isLoading(): boolean {
+    return this.activeBatches > 0;
   }
 
   public updateSettings(newSettings: Settings): void {
@@ -48,10 +70,14 @@ export class ContentObserver {
       this.observer = new MutationObserver((mutations) => {
         let hasNewNodes = false;
         for (const mut of mutations) {
-          if (mut.addedNodes.length > 0) {
-            hasNewNodes = true;
-            break;
+          for (let i = 0; i < mut.addedNodes.length; i++) {
+            const node = mut.addedNodes[i];
+            if (node instanceof HTMLElement && !node.id?.startsWith('yfc-')) {
+              hasNewNodes = true;
+              break;
+            }
           }
+          if (hasNewNodes) break;
         }
         if (hasNewNodes) {
           this.scheduleBatch();
@@ -80,9 +106,13 @@ export class ContentObserver {
       }
       this.rafId = null;
     }
+    this.activeBatches = 0;
+    this.pendingCardCount = 0;
+    this.options.onLoadingChange?.(false, 0, this.hasShownCards());
   }
 
   public resetSession(): void {
+    this.sessionToken++;
     this.stop();
     this.activeCards.clear();
     this.processedNodes = new WeakSet<HTMLElement>();
@@ -93,11 +123,19 @@ export class ContentObserver {
     return Array.from(this.activeCards);
   }
 
-  private updateAntiFlicker(): void {
+  private hasShownCards(): boolean {
+    if (typeof document === 'undefined') return false;
+    return document.querySelector('[data-yfc-state="shown"]') !== null;
+  }
+
+  private shouldHidePending(): boolean {
     const surface = detectSurface();
     const mode = getSurfaceMode(surface, this.settings);
+    return mode !== 'bypass' && this.settings.enabled && this.settings.onboardingDone;
+  }
 
-    if (mode === 'bypass') {
+  private updateAntiFlicker(): void {
+    if (!this.shouldHidePending()) {
       if (this.antiFlickerStyle) {
         this.antiFlickerStyle.remove();
         this.antiFlickerStyle = null;
@@ -113,8 +151,9 @@ export class ContentObserver {
         ytd-video-renderer:not([data-yfc-state]),
         ytd-compact-video-renderer:not([data-yfc-state]),
         ytd-grid-video-renderer:not([data-yfc-state]),
-        yt-lockup-view-model:not([data-yfc-state]) {
-          visibility: hidden !important;
+        yt-lockup-view-model:not([data-yfc-state]),
+        [data-yfc-state="pending"] {
+          display: none !important;
         }
       `;
       (document.head || document.documentElement).appendChild(this.antiFlickerStyle);
@@ -155,6 +194,15 @@ export class ContentObserver {
       const cardEl = candidates[i] as HTMLElement;
       if (this.processedNodes.has(cardEl)) continue;
 
+      // Avoid double-evaluating yt-lockup-view-model nested inside an outer card renderer
+      if (
+        cardEl.tagName.toLowerCase() === 'yt-lockup-view-model' &&
+        cardEl.parentElement?.closest(OUTER_CARD_ANCESTORS)
+      ) {
+        this.processedNodes.add(cardEl);
+        continue;
+      }
+
       this.processedNodes.add(cardEl);
       this.activeCards.add(cardEl);
 
@@ -163,7 +211,6 @@ export class ContentObserver {
         parsedCount++;
         cardsToProcess.push({ cardEl, meta });
       } else {
-        // Fallback for non-video items in grid
         cardEl.setAttribute('data-yfc-state', 'shown');
         cardEl.setAttribute('data-yfc-reason', 'allowed');
       }
@@ -184,26 +231,71 @@ export class ContentObserver {
       return;
     }
 
-    // Phase 2: Batch DOM writes / pipeline execution
-    for (const item of cardsToProcess) {
-      this.processCard(item.cardEl, item.meta);
+    if (cardsToProcess.length === 0) {
+      return;
     }
+
+    // Phase 2: Background batch enrichment + evaluation + single-commit reveal
+    void this.evaluateAndCommitBatch(cardsToProcess);
   }
 
-  private async processCard(cardEl: HTMLElement, meta: VideoMeta): Promise<void> {
-    cardEl.setAttribute('data-yfc-state', 'pending');
+  private async evaluateAndCommitBatch(
+    cardsToProcess: { cardEl: HTMLElement; meta: VideoMeta }[]
+  ): Promise<void> {
+    const token = this.sessionToken;
+    for (const item of cardsToProcess) {
+      item.cardEl.setAttribute('data-yfc-state', 'pending');
+    }
+
+    this.activeBatches++;
+    this.pendingCardCount += cardsToProcess.length;
+    this.options.onLoadingChange?.(true, this.pendingCardCount, this.hasShownCards());
+
     try {
-      const decision = await this.evaluator(meta, cardEl, this.settings);
-      applyDecision(cardEl, decision, meta, null, this.settings.debug);
-    } catch (err) {
-      console.error('[YFC] Error evaluating card:', err);
-      applyDecision(
-        cardEl,
-        { action: 'show', reason: 'allowed', detail: 'evaluator_error' },
-        meta,
-        null,
-        this.settings.debug
+      if (this.options.prepareBatch && this.shouldHidePending()) {
+        await this.options.prepareBatch(cardsToProcess.map((c) => c.meta));
+      }
+
+      if (token !== this.sessionToken) return;
+
+      const evaluated = await Promise.all(
+        cardsToProcess.map(async (item) => {
+          try {
+            const decision = await this.evaluator(item.meta, item.cardEl, this.settings);
+            return { item, decision };
+          } catch (err) {
+            console.error('[YFC] Error evaluating card:', err);
+            return {
+              item,
+              decision: {
+                action: 'show',
+                reason: 'allowed',
+                detail: 'evaluator_error'
+              } as Decision
+            };
+          }
+        })
       );
+
+      if (token !== this.sessionToken) return;
+
+      // Commit all DOM visibility updates together so filtering never flickers in front of user
+      for (const { item, decision } of evaluated) {
+        applyDecision(
+          item.cardEl,
+          decision,
+          item.meta,
+          decision.classification ?? null,
+          this.settings.debug
+        );
+      }
+    } finally {
+      this.activeBatches = Math.max(0, this.activeBatches - 1);
+      this.pendingCardCount = Math.max(0, this.pendingCardCount - cardsToProcess.length);
+      if (this.activeBatches === 0) {
+        this.options.onLoadingChange?.(false, 0, this.hasShownCards());
+        this.options.onBatchComplete?.();
+      }
     }
   }
 
@@ -223,12 +315,15 @@ export class ContentObserver {
 
   private async reEvaluateAll(): Promise<void> {
     const cards = Array.from(this.activeCards);
+    const items: { cardEl: HTMLElement; meta: VideoMeta }[] = [];
     for (const cardEl of cards) {
       const meta = extractCardMeta(cardEl);
       if (meta) {
-        const decision = await this.evaluator(meta, cardEl, this.settings);
-        applyDecision(cardEl, decision, meta, null, this.settings.debug);
+        items.push({ cardEl, meta });
       }
+    }
+    if (items.length > 0) {
+      await this.evaluateAndCommitBatch(items);
     }
   }
 }

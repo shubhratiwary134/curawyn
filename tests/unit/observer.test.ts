@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { waitFor } from '@testing-library/react';
 import { ContentObserver } from '../../src/content/observer';
+import { showFeedLoader, hideFeedLoader } from '../../src/content/feedLoader';
 import { DEFAULT_SETTINGS } from '../../src/core/defaults';
 import { Decision } from '../../src/core/types';
 
@@ -86,6 +88,50 @@ describe('ContentObserver', () => {
 
     expect(card.getAttribute('data-yfc-state')).toBe('hidden');
     expect(card.getAttribute('data-yfc-reason')).toBe('shorts_blocked');
+
+    observer.stop();
+  });
+
+  it('tracks background loading state, skips nested lockup cards, and toggles loader UI', async () => {
+    const loadingEvents: boolean[] = [];
+    const evaluator = vi.fn().mockResolvedValue({
+      action: 'show',
+      reason: 'allowed'
+    } as Decision);
+
+    const observer = new ContentObserver(
+      { ...DEFAULT_SETTINGS, onboardingDone: true },
+      evaluator,
+      {
+        prepareBatch: async () => {
+          await new Promise((r) => setTimeout(r, 15));
+        },
+        onLoadingChange: (isLoading, pendingCount) => {
+          loadingEvents.push(isLoading);
+          if (isLoading) showFeedLoader(pendingCount, false);
+          else hideFeedLoader();
+        }
+      }
+    );
+    observer.start();
+
+    const card = document.createElement('ytd-rich-item-renderer');
+    card.innerHTML = `
+      <yt-lockup-view-model>
+        <a id="thumbnail" href="/watch?v=video123456"><span class="yt-badge-shape__text">10:00</span></a>
+        <a class="yt-lockup-metadata-view-model-wiz__title">Nested Lockup Video</a>
+        <a href="/@ChannelName">ChannelName</a>
+      </yt-lockup-view-model>
+    `;
+    container.appendChild(card);
+
+    await waitFor(() => {
+      expect(evaluator).toHaveBeenCalledTimes(1);
+      expect(card.getAttribute('data-yfc-state')).toBe('shown');
+    });
+
+    expect(loadingEvents).toEqual([true, false]);
+    expect(document.getElementById('yfc-feed-loader')).toBeNull();
 
     observer.stop();
   });

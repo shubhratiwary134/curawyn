@@ -1,8 +1,15 @@
 import { Classification } from '../core/types';
+import { EnrichedMetadata } from '../enrichment/types';
 
 export interface CachedClassification {
   videoId: string;
   classification: Classification;
+  cachedAt: number;
+}
+
+export interface CachedEnrichment {
+  videoId: string;
+  metadata: EnrichedMetadata;
   cachedAt: number;
 }
 
@@ -14,8 +21,9 @@ export interface ImpressionRecord {
 }
 
 const DB_NAME = 'yfc_cache_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE_CLASSIFICATIONS = 'classifications';
+const STORE_ENRICHMENT = 'enrichment';
 const STORE_IMPRESSIONS = 'impressions';
 const STORE_SEEN = 'seen';
 
@@ -24,6 +32,7 @@ const MAX_SEEN_IDS = 20000;
 
 // In-memory fallback
 const memoryClassifications = new Map<string, CachedClassification>();
+const memoryEnrichment = new Map<string, CachedEnrichment>();
 const memoryImpressions: ImpressionRecord[] = [];
 const memorySeen = new Set<string>();
 
@@ -52,6 +61,9 @@ function getDb(): Promise<IDBDatabase | null> {
           }
           if (!db.objectStoreNames.contains(STORE_SEEN)) {
             db.createObjectStore(STORE_SEEN, { keyPath: 'videoId' });
+          }
+          if (!db.objectStoreNames.contains(STORE_ENRICHMENT)) {
+            db.createObjectStore(STORE_ENRICHMENT, { keyPath: 'videoId' });
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -227,6 +239,64 @@ export async function isVideoSeen(videoId: string): Promise<boolean> {
       req.onerror = () => resolve(false);
     } catch (_e) {
       resolve(false);
+    }
+  });
+}
+
+export async function getCachedEnrichment(videoId: string): Promise<EnrichedMetadata | null> {
+  const mem = memoryEnrichment.get(videoId);
+  if (mem) {
+    if (Date.now() - mem.cachedAt > TTL_MS) {
+      memoryEnrichment.delete(videoId);
+    } else {
+      return mem.metadata;
+    }
+  }
+
+  const db = await getDb();
+  if (!db) return null;
+
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(STORE_ENRICHMENT, 'readonly');
+      const store = tx.objectStore(STORE_ENRICHMENT);
+      const req = store.get(videoId);
+      req.onsuccess = () => {
+        const res = req.result as CachedEnrichment | undefined;
+        if (!res || Date.now() - res.cachedAt > TTL_MS) {
+          resolve(null);
+        } else {
+          memoryEnrichment.set(videoId, res);
+          resolve(res.metadata);
+        }
+      };
+      req.onerror = () => resolve(null);
+    } catch (_e) {
+      resolve(null);
+    }
+  });
+}
+
+export async function setCachedEnrichment(metadata: EnrichedMetadata): Promise<void> {
+  const item: CachedEnrichment = {
+    videoId: metadata.videoId,
+    metadata,
+    cachedAt: Date.now()
+  };
+  memoryEnrichment.set(metadata.videoId, item);
+
+  const db = await getDb();
+  if (!db) return;
+
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction(STORE_ENRICHMENT, 'readwrite');
+      const store = tx.objectStore(STORE_ENRICHMENT);
+      store.put(item);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    } catch (_e) {
+      resolve();
     }
   });
 }
